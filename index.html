@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📓 Slam Book — Pass It Around!</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Fredoka+One&family=Caveat:wght@400;600;700&family=VT323&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   ROOT + RESET
+══════════════════════════════════════ */
+:root {
+  --hot:#FF1493; --sky:#00BFFF; --sun:#FFE600; --pur:#9B59B6;
+  --grn:#39FF14; --org:#FF6600; --teal:#00CED1; --pink:#ff6ad5;
+  --paper:#FFFDF0; --ink:#1a1a2e;
+  --shadow: 5px 5px 0 rgba(0,0,0,0.18);
+  --font-hand: 'Permanent Marker', cursive;
+  --font-fun: 'Fredoka One', cursive;
+  --font-write: 'Caveat', cursive;
+  --font-pixel: 'VT323', monospace;
+  --font-bold: 'Russo One', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  font-family: var(--font-write);
+  overflow-x: hidden;
+  transition: background 0.7s;
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><text y='26' font-size='22'>✏️</text></svg>") 4 28, auto;
+}
+
+/* ── THEMES ── */
+body.t-default {
+  background: radial-gradient(ellipse at 15% 15%, #FFD6EC 0%, #FFF5B3 35%, #D6F4FF 65%, #F0D6FF 100%);
+}
+body.t-neon {
+  background: radial-gradient(ellipse at 50% 0%, #1a003a 0%, #050518 55%, #0a0020 100%);
+}
+body.t-grunge {
+  background: repeating-linear-gradient(
+    -45deg,
+    #1a0f08 0px, #1a0f08 2px,
+    #2c1d12 2px, #2c1d12 20px
+  );
+}
+body.t-lisafrank {
+  background: linear-gradient(135deg, #FF6B9D, #a855f7, #3B82F6, #06b6d4, #10b981, #f59e0b);
+  background-size: 400% 400%;
+  animation: lfshift 10s ease infinite;
+}
+body.t-y2k {
+  background: radial-gradient(ellipse at 60% 30%, #e8f4ff 0%, #ede9fe 45%, #fce7f3 100%);
+}
+body.t-vaporwave {
+  background: linear-gradient(160deg, #2d1b69 0%, #9d0191 50%, #11998e 100%);
+}
+@keyframes lfshift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+/* ══════════════════════════════════════
+   SCANLINE OVERLAY (grunge/neon)
+══════════════════════════════════════ */
+body.t-neon::after, body.t-grunge::after, body.t-vaporwave::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+  background: repeating-linear-gradient(transparent, transparent 2px, rgba(0,0,0,0.03) 3px);
+}
+
+/* ══════════════════════════════════════
+   FLOATING BG DOODLES
+══════════════════════════════════════ */
+.bgd {
+  position: fixed; pointer-events: none; z-index: 0;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  animation: float var(--dur, 7s) ease-in-out infinite;
+  opacity: 0.18;
+  user-select: none;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(var(--rot0, 0deg)); }
+  50% { transform: translateY(-22px) rotate(var(--rot1, 8deg)); }
+}
+
+/* ══════════════════════════════════════
+   LANDING / SPLASH
+══════════════════════════════════════ */
+#splash {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0; padding: 20px;
+  background: radial-gradient(ellipse at 15% 15%, #FFD6EC 0%, #FFF5B3 35%, #D6F4FF 65%, #F0D6FF 100%);
+  overflow: hidden;
+}
+.splash-deco {
+  position: absolute; font-size: clamp(1.5rem,4vw,3rem); pointer-events: none;
+  animation: floatDeco 6s ease-in-out infinite; opacity: 0.35;
+}
+@keyframes floatDeco { 0%,100%{transform:translateY(0) rotate(-8deg)} 50%{transform:translateY(-14px) rotate(8deg)} }
+
+.splash-book {
+  background: rgba(255,255,255,0.96);
+  border-radius: 4px 20px 20px 4px;
+  box-shadow: -10px 0 0 #c8a96e, -17px 0 0 #b89558, 0 16px 48px rgba(0,0,0,0.22), 0 0 0 3px #e0c898;
+  max-width: 480px; width: 100%;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.splash-spine {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 36px;
+  background: linear-gradient(to right, #c8a96e, #e0c898);
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 12px; gap: 20px;
+}
+.splash-spine-ring {
+  width: 18px; height: 20px;
+  border: 3.5px solid #888; border-radius: 50%;
+}
+.splash-inner { padding: 32px 28px 28px 52px; }
+.splash-sticker-strip {
+  position: absolute; top: -12px; right: 20px;
+  display: flex; gap: 4px;
+}
+.splash-title {
+  font-family: var(--font-hand); font-size: clamp(2rem,8vw,3.2rem);
+  color: var(--hot); text-shadow: 4px 4px 0 #FFB3D9, 7px 7px 0 var(--sky);
+  line-height: 1.1; margin-bottom: 4px;
+}
+.splash-sub {
+  font-family: var(--font-pixel); font-size: 1.15rem; letter-spacing: 2px;
+  color: var(--pur); margin-bottom: 24px;
+}
+.splash-tagline {
+  font-family: var(--font-write); font-size: 1.15rem; color: #666;
+  line-height: 1.6; margin-bottom: 28px;
+  border-left: 3px solid var(--hot); padding-left: 12px;
+}
+
+/* AUTH FORM */
+.auth-section { margin-bottom: 20px; }
+.auth-label {
+  font-family: var(--font-fun); font-size: 0.88rem; color: var(--pur);
+  display: block; margin-bottom: 6px;
+}
+.auth-input-wrap { position: relative; }
+.auth-input {
+  width: 100%; padding: 10px 14px; font-family: var(--font-write);
+  font-size: 1.2rem; border: 2.5px solid #e0d0f0; border-radius: 10px;
+  background: rgba(255,255,255,0.8); color: #333; outline: none;
+  transition: all 0.2s;
+}
+.auth-input:focus { border-color: var(--hot); background: #fff; box-shadow: 0 0 0 3px rgba(255,20,147,0.1); }
+.auth-hint { font-family: var(--font-fun); font-size: 0.72rem; color: #bbb; margin-top: 4px; }
+
+.splash-divider {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-hand); font-size: 0.9rem; color: #ddd;
+  margin: 16px 0;
+}
+.splash-divider::before, .splash-divider::after {
+  content: ''; flex: 1; height: 1px; background: #e8e0f0;
+}
+
+.splash-actions { display: flex; flex-direction: column; gap: 10px; }
+.splash-btn {
+  width: 100%; padding: 14px 20px; border: none; border-radius: 12px;
+  font-family: var(--font-hand); font-size: 1.1rem; cursor: pointer;
+  transition: all 0.15s; position: relative; overflow: hidden;
+  box-shadow: var(--shadow); letter-spacing: 0.5px;
+}
+.splash-btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0); transition: background 0.15s;
+}
+.splash-btn:hover::after { background: rgba(255,255,255,0.12); }
+.splash-btn:hover { transform: translate(-2px,-3px); box-shadow: 7px 7px 0 rgba(0,0,0,0.18); }
+.splash-btn:active { transform: translate(1px,1px); box-shadow: 3px 3px 0 rgba(0,0,0,0.15); }
+.splash-btn.primary { background: var(--hot); color: #fff; }
+.splash-btn.secondary { background: var(--sky); color: #fff; }
+.splash-btn.outline { background: #fff; color: var(--hot); border: 2.5px solid var(--hot); }
+.splash-note {
+  font-family: var(--font-write); font-size: 0.9rem; color: #bbb;
+  text-align: center; margin-top: 12px; line-height: 1.6;
+}
+.auth-error {
+  font-family: var(--font-fun); font-size: 0.85rem; color: #ff4444;
+  background: rgba(255,68,68,0.06); border: 1.5px solid rgba(255,68,68,0.2);
+  border-radius: 8px; padding: 7px 12px; margin-top: 10px;
+  display: none;
+}
+
+/* BOOK LOOKUP (filler join) */
+.book-lookup { display: none; }
+
+/* ══════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════ */
+#app { display: none; }
+.app-wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; position: relative; z-index: 1; }
+
+/* HEADER */
+.hdr { text-align: center; margin-bottom: 20px; position: relative; padding-bottom: 4px; }
+.hdr-title {
+  font-family: var(--font-hand); font-size: clamp(2.4rem, 9vw, 5rem);
+  color: var(--hot); text-shadow: 4px 4px 0 #FF69B4, 8px 8px 0 var(--sky);
+  line-height: 1.1; filter: drop-shadow(0 0 20px rgba(255,20,147,0.35));
+}
+.t-neon .hdr-title { color:#ff00ff; text-shadow: 0 0 10px #ff00ff, 0 0 40px #ff00ff, 4px 4px 0 #00ffff; filter:none; }
+.t-grunge .hdr-title { color:#FFD700; text-shadow: 3px 3px 0 #8B0000, 7px 7px 0 #1a0000; filter:none; }
+.t-vaporwave .hdr-title { color:#ff6ad5; text-shadow: 4px 4px 0 #c774e8, 0 0 30px #ff6ad5; filter:none; }
+.t-y2k .hdr-title { color:#7c3aed; text-shadow: 3px 3px 0 #a78bfa, 6px 6px 0 #fbbf24; }
+.t-lisafrank .hdr-title { color:#fff; text-shadow: 3px 3px 0 #FF6B9D, 6px 6px 0 #3B82F6; }
+
+.hdr-book-name {
+  font-family: var(--font-pixel); font-size: 1.1rem; letter-spacing: 3px;
+  color: var(--pur); margin-top: 4px; opacity: 0.85;
+}
+.t-neon .hdr-book-name { color:#00ffff; }
+.t-grunge .hdr-book-name { color:#c8a96e; }
+.t-vaporwave .hdr-book-name { color:#c0f; }
+.t-y2k .hdr-book-name { color:#7c3aed; }
+.t-lisafrank .hdr-book-name { color:#fff; }
+
+.hdr-actions {
+  position: absolute; top: 4px; right: 0;
+  display: flex; gap: 8px; align-items: center;
+}
+.hdr-chip {
+  font-family: var(--font-fun); font-size: 0.78rem; padding: 5px 12px;
+  border-radius: 20px; display: flex; align-items: center; gap: 5px;
+  cursor: default;
+}
+.hdr-chip.owner { background: rgba(255,20,147,0.1); border: 1.5px solid var(--hot); color: var(--hot); }
+.hdr-chip.filler { background: rgba(0,191,255,0.1); border: 1.5px solid var(--sky); color: var(--sky); }
+.t-neon .hdr-chip.owner { border-color:#ff00ff; color:#ff00ff; background:rgba(255,0,255,0.1); }
+.t-neon .hdr-chip.filler { border-color:#00ffff; color:#00ffff; background:rgba(0,255,255,0.1); }
+.t-grunge .hdr-chip.owner { border-color:#FFD700; color:#FFD700; }
+.t-vaporwave .hdr-chip.owner { border-color:#ff6ad5; color:#ff6ad5; }
+.t-y2k .hdr-chip.owner { border-color:#7c3aed; color:#7c3aed; }
+
+.back-btn {
+  font-family: var(--font-fun); font-size: 0.82rem;
+  background: rgba(255,255,255,0.45); border: 2px solid rgba(255,255,255,0.6);
+  border-radius: 12px; padding: 7px 12px; cursor: pointer;
+  transition: all 0.2s; color: #888; backdrop-filter: blur(4px);
+  display: flex; align-items: center; gap: 5px;
+}
+.back-btn:hover { background: var(--hot); color: #fff; border-color: var(--hot); }
+.t-neon .back-btn { border-color:#ff00ff; color:#ff00ff; background:rgba(255,0,255,0.08); }
+.t-grunge .back-btn { border-color:#FFD700; color:#FFD700; }
+.t-vaporwave .back-btn { border-color:#ff6ad5; color:#ff6ad5; }
+
+/* SHARE STRIP */
+.share-strip {
+  background: rgba(255,255,255,0.55); border: 2px dashed var(--hot);
+  border-radius: 14px; padding: 10px 16px; margin-bottom: 18px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  backdrop-filter: blur(4px);
+}
+.t-neon .share-strip { background:rgba(255,0,255,0.04); border-color:#ff00ff; }
+.t-grunge .share-strip { background:rgba(255,245,200,0.1); border-color:#8B4513; }
+.t-vaporwave .share-strip { background:rgba(255,106,213,0.05); border-color:#ff6ad5; }
+.t-y2k .share-strip { background:rgba(167,139,250,0.07); border-color:#7c3aed; }
+.share-label { font-family:var(--font-fun); font-size:0.82rem; color:#aaa; white-space:nowrap; }
+.share-code {
+  font-family: var(--font-pixel); font-size: 1.05rem; letter-spacing: 3px;
+  background: rgba(255,20,147,0.08); border: 1.5px solid rgba(255,20,147,0.2);
+  border-radius: 8px; padding: 4px 12px; color: var(--hot); flex: 1; min-width: 120px;
+}
+.t-neon .share-code { color:#ff00ff; background:rgba(255,0,255,0.08); border-color:rgba(255,0,255,0.25); }
+.t-grunge .share-code { color:#FFD700; background:rgba(255,215,0,0.08); border-color:rgba(255,215,0,0.25); }
+.t-vaporwave .share-code { color:#ff6ad5; background:rgba(255,106,213,0.08); border-color:rgba(255,106,213,0.25); }
+.t-y2k .share-code { color:#7c3aed; background:rgba(124,58,237,0.08); border-color:rgba(124,58,237,0.25); }
+.copy-btn {
+  font-family: var(--font-fun); font-size: 0.8rem; padding: 6px 14px;
+  border: 2px solid var(--hot); border-radius: 10px; background: transparent;
+  color: var(--hot); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.copy-btn:hover { background: var(--hot); color: #fff; }
+.t-neon .copy-btn { border-color:#ff00ff; color:#ff00ff; } .t-neon .copy-btn:hover { background:#ff00ff; color:#fff; }
+.t-vaporwave .copy-btn { border-color:#ff6ad5; color:#ff6ad5; } .t-vaporwave .copy-btn:hover { background:#ff6ad5; }
+
+/* THEME BAR */
+.theme-bar { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+.tbtn {
+  border: 2px solid rgba(255,255,255,0.7); border-radius: 20px;
+  padding: 7px 14px; font-family: var(--font-fun); font-size: 0.8rem;
+  cursor: pointer; transition: all 0.2s; box-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+  backdrop-filter: blur(4px);
+}
+.tbtn:hover, .tbtn.on { transform: translate(-2px,-2px) rotate(-2deg); box-shadow: 5px 5px 0 rgba(0,0,0,0.2); }
+.tbtn[data-t="default"] { background: linear-gradient(90deg,#FFD6EC,#FFF5B3,#D6F4FF); color: #C2185B; }
+.tbtn[data-t="neon"] { background: #0a0a2e; color: #ff00ff; border-color: #ff00ff; }
+.tbtn[data-t="grunge"] { background: #2C1810; color: #FFD700; border-color: #FFD700; }
+.tbtn[data-t="lisafrank"] { background: linear-gradient(90deg,#FF6B9D,#9B59B6,#3498DB); color: #fff; }
+.tbtn[data-t="y2k"] { background: linear-gradient(90deg,#e8f4ff,#ede9fe); color: #7c3aed; border-color: #a78bfa; }
+.tbtn[data-t="vaporwave"] { background: linear-gradient(90deg,#2d1b69,#9d0191); color: #ff6ad5; border-color: #ff6ad5; }
+
+/* TABS */
+.tabs {
+  display: flex; padding-left: 40px; gap: 3px;
+  position: relative; z-index: 2; overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 9px 16px; font-family: var(--font-hand); font-size: 0.88rem;
+  cursor: pointer; border: 2px solid #d4b896; border-bottom: none;
+  border-radius: 10px 10px 0 0; background: #f0d9be; color: #8B4513;
+  transition: all 0.2s; margin-right: 2px; transform: rotate(-1deg);
+  position: relative; top: 3px; white-space: nowrap; user-select: none;
+}
+.tab:nth-child(2) { transform: rotate(1deg); }
+.tab:nth-child(3) { transform: rotate(-0.5deg); }
+.tab:nth-child(4) { transform: rotate(0.8deg); }
+.tab:nth-child(5) { transform: rotate(-0.3deg); }
+.tab.on { background: var(--paper); color: var(--hot); z-index: 3; top: 0; transform: rotate(0); font-size: 0.92rem; }
+.t-neon .tab { background:#050518; color:#00ffff; border-color:#ff00ff; } .t-neon .tab.on { background:#08082a; color:#ff00ff; }
+.t-grunge .tab { background:#c8a97a; color:#3d1c00; border-color:#8B4513; } .t-grunge .tab.on { background:#f5e8d0; color:#8B0000; }
+.t-vaporwave .tab { background:#1a0a40; color:#ff6ad5; border-color:#c774e8; } .t-vaporwave .tab.on { background:#0f0a30; color:#fff; }
+.t-y2k .tab { background:#ede9fe; color:#7c3aed; border-color:#a78bfa; } .t-y2k .tab.on { background:#fff; color:#7c3aed; }
+.t-lisafrank .tab { background:rgba(255,255,255,0.3); color:#7c3aed; border-color:#FF6B9D; backdrop-filter:blur(4px); } .t-lisafrank .tab.on { background:rgba(255,255,255,0.95); color:#7c3aed; }
+
+/* BOOK BODY */
+.book {
+  background: var(--paper);
+  border-radius: 4px 18px 18px 4px;
+  box-shadow: -10px 0 0 #c8a96e, -17px 0 0 #b89558, 0 12px 50px rgba(0,0,0,0.22);
+  border: 2.5px solid #d4b896;
+  position: relative; overflow: hidden;
+}
+.t-neon .book { background:#08082a; border-color:#ff00ff; box-shadow:-10px 0 0 #1a1a5e,-17px 0 0 #0f0f40,0 0 70px rgba(255,0,255,0.18); }
+.t-grunge .book { background:#f5e8d0; border-color:#8B4513; box-shadow:-10px 0 0 #6B3410,-17px 0 0 #4a2510,0 12px 40px rgba(0,0,0,0.45); }
+.t-vaporwave .book { background:#0f0a30; border-color:#c774e8; box-shadow:-10px 0 0 #1a0a50,-17px 0 0 #0f0730,0 0 70px rgba(199,116,232,0.22); }
+.t-y2k .book { background:#fff; border-color:#a78bfa; box-shadow:-10px 0 0 #c4b5fd,-17px 0 0 #a78bfa,0 12px 40px rgba(124,58,237,0.16); }
+.t-lisafrank .book { background:rgba(255,255,255,0.94); border-color:#FF6B9D; }
+
+.lined {
+  background-image: repeating-linear-gradient(transparent,transparent 27px,rgba(100,160,220,0.22) 28px);
+  background-size: 100% 28px;
+}
+.t-neon .lined { background-image: repeating-linear-gradient(transparent,transparent 27px,rgba(0,255,255,0.07) 28px); }
+.t-grunge .lined { background-image: repeating-linear-gradient(transparent,transparent 27px,rgba(139,69,19,0.12) 28px); }
+.t-vaporwave .lined { background-image: repeating-linear-gradient(transparent,transparent 27px,rgba(199,116,232,0.1) 28px); }
+.t-y2k .lined { background-image: repeating-linear-gradient(transparent,transparent 27px,rgba(124,58,237,0.07) 28px); }
+
+.spiral { position:absolute; left:-2px; top:0; width:30px; height:100%; z-index:10; pointer-events:none; }
+.sring { position:absolute; left:4px; width:20px; height:22px; border:4px solid #999; border-radius:50%; }
+.t-neon .sring { border-color:#ff00ff; box-shadow:0 0 6px rgba(255,0,255,0.5); }
+.t-grunge .sring { border-color:#4A3728; }
+.t-vaporwave .sring { border-color:#c774e8; box-shadow:0 0 4px rgba(199,116,232,0.4); }
+.t-y2k .sring { border-color:#a78bfa; }
+.t-lisafrank .sring { border-color:#FF6B9D; }
+
+.bcontent { padding: 24px 24px 36px 50px; }
+
+/* ══════════════════════════════════════
+   FILL TAB
+══════════════════════════════════════ */
+.fill-header { margin-bottom: 20px; }
+.fill-welcome {
+  font-family: var(--font-hand); font-size: 1.6rem; color: var(--hot);
+  margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
+}
+.t-neon .fill-welcome { color:#ff00ff; text-shadow:0 0 12px rgba(255,0,255,0.4); }
+.t-grunge .fill-welcome { color:#8B0000; }
+.t-vaporwave .fill-welcome { color:#ff6ad5; }
+.t-y2k .fill-welcome { color:#7c3aed; }
+.t-lisafrank .fill-welcome { color:#C2185B; }
+
+.fill-vibe {
+  font-family: var(--font-write); font-size: 1.05rem; color: #888;
+  margin-bottom: 18px; line-height: 1.6;
+  border-left: 3px solid rgba(255,20,147,0.3); padding-left: 12px;
+}
+.t-neon .fill-vibe { color:#666; border-left-color:rgba(255,0,255,0.3); }
+.t-grunge .fill-vibe { border-left-color:rgba(139,69,19,0.4); color:#666; }
+.t-vaporwave .fill-vibe { border-left-color:rgba(255,106,213,0.4); color:#8080aa; }
+.t-y2k .fill-vibe { border-left-color:rgba(124,58,237,0.3); }
+
+/* PERSONA PICKER */
+.persona-wrap { margin-bottom: 20px; }
+.persona-label {
+  font-family: var(--font-fun); font-size: 0.92rem; color: var(--pur);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.t-neon .persona-label { color:#00ffff; }
+.t-grunge .persona-label { color:#8B4513; }
+.t-vaporwave .persona-label { color:#c774e8; }
+.t-y2k .persona-label { color:#7c3aed; }
+.t-lisafrank .persona-label { color:#C2185B; }
+
+.sticker-grid {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.stk {
+  font-size: 1.5rem; cursor: pointer; padding: 5px; border-radius: 10px;
+  background: rgba(255,255,255,0.5); border: 2px dashed transparent;
+  user-select: none; transition: all 0.18s;
+}
+.stk:hover { transform: scale(1.3) rotate(10deg); }
+.stk.on { border-color: var(--hot); background: rgba(255,20,147,0.08); transform: scale(1.15); }
+.t-neon .stk.on { border-color:#ff00ff; background:rgba(255,0,255,0.1); }
+.t-grunge .stk.on { border-color:#8B4513; }
+.t-vaporwave .stk.on { border-color:#ff6ad5; }
+.t-y2k .stk.on { border-color:#7c3aed; }
+
+.color-dots { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.color-dot-label { font-family:var(--font-fun); font-size:0.75rem; color:#aaa; }
+.cdot {
+  width: 24px; height: 24px; border-radius: 50%;
+  cursor: pointer; border: 3px solid transparent; transition: all 0.2s;
+}
+.cdot:hover, .cdot.on { border-color: rgba(0,0,0,0.4); transform: scale(1.3); }
+
+/* QUESTION GROUPS */
+.fgroup { margin-bottom: 20px; position: relative; }
+.flabel {
+  font-family: var(--font-fun); font-size: 0.95rem; color: var(--pur);
+  display: flex; align-items: center; gap: 7px; margin-bottom: 7px; line-height: 1.4;
+}
+.t-neon .flabel { color:#00ffff; }
+.t-grunge .flabel { color:#8B4513; }
+.t-vaporwave .flabel { color:#c774e8; }
+.t-y2k .flabel { color:#7c3aed; }
+.t-lisafrank .flabel { color:#C2185B; }
+
+.finput {
+  width: 100%; border: none; border-bottom: 2.5px solid var(--hot);
+  background: transparent; font-family: var(--font-write); font-size: 1.25rem;
+  color: #333; padding: 5px 8px; outline: none; transition: all 0.2s;
+}
+.finput:focus { border-bottom-color: var(--sky); background: rgba(0,191,255,0.04); }
+.t-neon .finput { color:#dde; border-bottom-color:#ff00ff; } .t-neon .finput:focus { border-bottom-color:#00ffff; }
+.t-grunge .finput { color:#2C1810; border-bottom-color:#8B4513; }
+.t-vaporwave .finput { color:#e0d0ff; border-bottom-color:#ff6ad5; }
+.t-y2k .finput { color:#333; border-bottom-color:#7c3aed; }
+
+.rgroup { display: flex; flex-wrap: wrap; gap: 8px; }
+.rlabel {
+  font-family: var(--font-write); font-size: 1.05rem; cursor: pointer;
+  padding: 6px 16px; border: 2.5px solid var(--hot); border-radius: 22px;
+  transition: all 0.2s; color: #555; user-select: none; line-height: 1.3;
+}
+.rlabel:hover, .rlabel.on {
+  background: var(--hot); color: #fff;
+  transform: rotate(-2deg) scale(1.06);
+  box-shadow: 3px 3px 0 rgba(255,20,147,0.25);
+}
+.rlabel input { display: none; }
+.t-neon .rlabel { border-color:#ff00ff; color:#ccc; } .t-neon .rlabel.on { background:#ff00ff; }
+.t-grunge .rlabel { border-color:#8B4513; color:#2C1810; } .t-grunge .rlabel.on { background:#8B4513; color:#FFD700; }
+.t-vaporwave .rlabel { border-color:#ff6ad5; color:#c0c0ff; } .t-vaporwave .rlabel.on { background:#ff6ad5; color:#fff; }
+.t-y2k .rlabel { border-color:#7c3aed; color:#444; } .t-y2k .rlabel.on { background:#7c3aed; color:#fff; }
+
+.divvy { text-align:center; font-size:0.75rem; margin:14px 0; opacity:0.18; letter-spacing:10px; }
+.qdeco { position:absolute; left:-30px; top:8px; font-size:1rem; opacity:0.28; pointer-events:none; }
+
+/* SUCCESS BANNER */
+.success-banner {
+  background: linear-gradient(100deg, var(--hot), #FF69B4);
+  color: #fff; font-family: var(--font-hand); font-size: 1.15rem;
+  padding: 16px 22px; border-radius: 14px; text-align: center;
+  margin-bottom: 22px; box-shadow: 0 4px 20px rgba(255,20,147,0.3);
+  animation: slideDown 0.4s ease;
+}
+.t-neon .success-banner { background:linear-gradient(100deg,#ff00ff,#c774e8); }
+.t-grunge .success-banner { background:linear-gradient(100deg,#8B0000,#cc3300); }
+.t-vaporwave .success-banner { background:linear-gradient(100deg,#ff6ad5,#c774e8); }
+.t-y2k .success-banner { background:linear-gradient(100deg,#7c3aed,#a78bfa); }
+@keyframes slideDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══════════════════════════════════════
+   BROWSE TAB
+══════════════════════════════════════ */
+.browse-header { margin-bottom: 18px; }
+.browse-search-wrap {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  background: rgba(255,255,255,0.5); border: 2px solid rgba(255,20,147,0.2);
+  border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;
+  backdrop-filter: blur(4px);
+}
+.t-neon .browse-search-wrap { background:rgba(0,255,255,0.04); border-color:rgba(255,0,255,0.25); }
+.t-grunge .browse-search-wrap { background:rgba(255,245,200,0.1); border-color:rgba(139,69,19,0.3); }
+.t-vaporwave .browse-search-wrap { background:rgba(255,106,213,0.04); border-color:rgba(255,106,213,0.25); }
+.t-y2k .browse-search-wrap { background:rgba(167,139,250,0.06); border-color:rgba(124,58,237,0.2); }
+
+.browse-input {
+  flex: 1; min-width: 160px; border: none; border-bottom: 2px solid var(--hot);
+  background: transparent; font-family: var(--font-write); font-size: 1.2rem;
+  color: #333; padding: 4px 6px; outline: none;
+}
+.t-neon .browse-input { color:#dde; border-bottom-color:#ff00ff; }
+.t-grunge .browse-input { color:#2C1810; border-bottom-color:#8B4513; }
+.t-vaporwave .browse-input { color:#e0d0ff; border-bottom-color:#ff6ad5; }
+.t-y2k .browse-input { border-bottom-color:#7c3aed; }
+
+.browse-count {
+  font-family: var(--font-fun); font-size: 0.83rem; color: #aaa;
+  margin-bottom: 10px;
+}
+
+.entries-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px,1fr)); gap: 20px; }
+.ecard {
+  background: #fff; border: 2px solid #eee; border-radius: 14px;
+  padding: 16px 16px 48px; position: relative;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.09); overflow: visible;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.ecard:hover { transform: translateY(-3px); box-shadow: 5px 8px 0 rgba(0,0,0,0.12); }
+.ecard::before { content: attr(data-stk); position:absolute; top:-14px; right:16px; font-size:2rem; filter:drop-shadow(2px 2px 2px rgba(0,0,0,0.15)); }
+.tape {
+  position: absolute; background: rgba(255,255,170,0.8);
+  border: 1px solid rgba(200,200,80,0.4); width: 58px; height: 20px;
+  transform: rotate(-4deg); top: -9px; left: 50%; margin-left: -29px; z-index: 5;
+}
+.ename { font-family: var(--font-hand); font-size: 1.35rem; margin-bottom: 10px; }
+.eqa { margin-bottom: 7px; }
+.eq { font-family: var(--font-fun); font-size: 0.72rem; color: #bbb; }
+.ea { font-family: var(--font-write); font-size: 1.05rem; color: #444; }
+.edate { font-family: var(--font-pixel); font-size: 0.82rem; color: #ccc; text-align: right; margin-top: 6px; }
+.t-neon .ecard { background:#0a0a2e; border-color:#333; } .t-neon .ea{color:#aad;} .t-neon .eq{color:#4a4a6a;}
+.t-grunge .ecard { background:#fff9ec; border-color:#d4a96e; }
+.t-vaporwave .ecard { background:#120a40; border-color:#c774e8; } .t-vaporwave .ea{color:#e0d0ff;} .t-vaporwave .eq{color:#6050a0;}
+.t-y2k .ecard { background:#faf5ff; border-color:#ddd6fe; }
+.t-lisafrank .ecard { background:#fff0f8; border-color:#FFB3D9; }
+
+/* Mine highlight */
+.ecard.mine {
+  box-shadow: 0 0 0 3px var(--hot), 6px 6px 0 rgba(255,20,147,0.22) !important;
+  transform: rotate(0deg) !important;
+  z-index: 2;
+}
+.ecard.mine::after {
+  content: '← that\'s ur page! 🎉';
+  position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-hand); font-size: 0.72rem; color: var(--hot);
+  white-space: nowrap; pointer-events: none;
+}
+.t-neon .ecard.mine { box-shadow:0 0 0 3px #ff00ff,0 0 24px rgba(255,0,255,0.3) !important; }
+.t-neon .ecard.mine::after { color:#ff00ff; }
+.t-vaporwave .ecard.mine { box-shadow:0 0 0 3px #ff6ad5,0 0 24px rgba(255,106,213,0.25) !important; }
+.t-vaporwave .ecard.mine::after { color:#ff6ad5; }
+.t-y2k .ecard.mine { box-shadow:0 0 0 3px #7c3aed,6px 6px 0 rgba(124,58,237,0.15) !important; }
+.t-y2k .ecard.mine::after { color:#7c3aed; }
+.ecard.faded { opacity: 0.3; filter: grayscale(50%); pointer-events: none; }
+
+.view-btn {
+  font-family: var(--font-fun); font-size: 0.78rem; padding: 5px 12px;
+  border: 1.5px solid var(--hot); border-radius: 9px; background: transparent;
+  color: var(--hot); cursor: pointer; transition: all 0.15s;
+}
+.view-btn:hover { background: var(--hot); color: #fff; }
+.t-neon .view-btn { border-color:#ff00ff; color:#ff00ff; } .t-neon .view-btn:hover { background:#ff00ff; }
+.t-vaporwave .view-btn { border-color:#ff6ad5; color:#ff6ad5; } .t-vaporwave .view-btn:hover { background:#ff6ad5; }
+.t-y2k .view-btn { border-color:#7c3aed; color:#7c3aed; } .t-y2k .view-btn:hover { background:#7c3aed; color:#fff; }
+
+/* ══════════════════════════════════════
+   QUESTIONS TAB
+══════════════════════════════════════ */
+.qbank-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:10px; margin-bottom:20px; }
+.cat-hdr {
+  grid-column: 1/-1; font-family: var(--font-hand); font-size: 1rem;
+  color: var(--pur); margin: 12px 0 3px; padding-left: 4px;
+}
+.t-neon .cat-hdr{color:#00ffff;} .t-grunge .cat-hdr{color:#8B4513;} .t-vaporwave .cat-hdr{color:#c774e8;} .t-y2k .cat-hdr{color:#7c3aed;} .t-lisafrank .cat-hdr{color:#C2185B;}
+.qcard {
+  background: rgba(255,255,255,0.55); border: 2px solid #e0d0f0;
+  border-radius: 12px; padding: 12px 40px 12px 14px; cursor: pointer;
+  transition: all 0.2s; position: relative; font-family: var(--font-write);
+  font-size: 1.05rem; color: #444; line-height: 1.4;
+}
+.qcard:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.09); }
+.qcard.selected { background: rgba(255,20,147,0.07); border-color: var(--hot); }
+.qcard .qcheck { position:absolute; top:10px; right:10px; font-size:1.1rem; }
+.qcard .qlbl { font-family:var(--font-fun); font-size:0.67rem; color:#bbb; display:block; margin-bottom:3px; }
+.t-neon .qcard{background:rgba(0,255,255,0.04);border-color:rgba(0,255,255,0.15);color:#aaa;} .t-neon .qcard.selected{background:rgba(255,0,255,0.1);border-color:#ff00ff;color:#eee;}
+.t-grunge .qcard{background:rgba(255,245,200,0.2);border-color:rgba(139,69,19,0.25);color:#3d1c00;}
+.t-vaporwave .qcard{background:rgba(199,116,232,0.07);border-color:rgba(199,116,232,0.22);color:#c0c0ff;} .t-vaporwave .qcard.selected{border-color:#ff6ad5;}
+.t-y2k .qcard{background:rgba(167,139,250,0.07);border-color:rgba(167,139,250,0.25);color:#444;} .t-y2k .qcard.selected{border-color:#7c3aed;}
+
+.custom-q-add {
+  background: rgba(255,255,255,0.4); border: 2px dashed var(--hot);
+  border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+.t-neon .custom-q-add{background:rgba(255,0,255,0.04);border-color:#ff00ff;}
+.t-grunge .custom-q-add{border-color:#8B4513;background:rgba(255,245,200,0.15);}
+.t-vaporwave .custom-q-add{border-color:#ff6ad5;background:rgba(255,106,213,0.04);}
+.t-y2k .custom-q-add{border-color:#7c3aed;}
+.custom-q-add input {
+  flex:1; min-width:180px; border:none; border-bottom:2px solid var(--hot);
+  background:transparent; font-family:var(--font-write); font-size:1.15rem;
+  color:#333; padding:4px 6px; outline:none;
+}
+.t-neon .custom-q-add input{color:#ddd;border-bottom-color:#ff00ff;}
+.t-grunge .custom-q-add input{color:#2C1810;border-bottom-color:#8B4513;}
+.t-vaporwave .custom-q-add input{color:#e0d0ff;border-bottom-color:#ff6ad5;}
+.t-y2k .custom-q-add input{border-bottom-color:#7c3aed;}
+
+/* ══════════════════════════════════════
+   SETTINGS TAB
+══════════════════════════════════════ */
+.settings-panel {
+  background: rgba(255,255,255,0.42); border: 2px dashed var(--hot);
+  border-radius: 14px; padding: 20px; margin-bottom: 20px;
+}
+.t-neon .settings-panel{background:rgba(255,0,255,0.04);border-color:#ff00ff;}
+.t-grunge .settings-panel{border-color:#8B4513;background:rgba(255,245,200,0.12);}
+.t-vaporwave .settings-panel{border-color:#ff6ad5;background:rgba(255,106,213,0.04);}
+.t-y2k .settings-panel{border-color:#7c3aed;}
+.panel-title {
+  font-family: var(--font-hand); font-size: 1.12rem; color: var(--hot);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.t-neon .panel-title{color:#ff00ff;} .t-grunge .panel-title{color:#8B0000;} .t-vaporwave .panel-title{color:#ff6ad5;} .t-y2k .panel-title{color:#7c3aed;}
+.srow { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.srow label { font-family:var(--font-fun); font-size:0.88rem; color:#888; min-width:130px; }
+.srow input[type=password], .srow input[type=text] {
+  border:none; border-bottom:2px solid var(--hot); background:transparent;
+  font-family:var(--font-write); font-size:1.2rem; color:#333; padding:4px 6px;
+  outline:none; flex:1; min-width:140px;
+}
+.t-neon .srow input{color:#dde;border-bottom-color:#ff00ff;}
+.t-grunge .srow input{color:#2c1810;border-bottom-color:#8B4513;}
+.t-vaporwave .srow input{color:#e0d0ff;border-bottom-color:#ff6ad5;}
+.t-y2k .srow input{border-bottom-color:#7c3aed;}
+.privacy-list {
+  font-family: var(--font-write); font-size: 1.08rem; color: #777;
+  line-height: 2; list-style: none;
+}
+.privacy-list li::before { content: '✅ '; }
+
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 8000;
+  background: rgba(0,0,0,0.5); display: flex; align-items: center;
+  justify-content: center; padding: 20px; backdrop-filter: blur(5px);
+}
+.modal-card {
+  background: var(--paper); border-radius: 16px; padding: 28px;
+  max-width: 530px; width: 100%; max-height: 82vh; overflow-y: auto;
+  box-shadow: 0 0 0 4px var(--hot), 8px 8px 0 rgba(0,0,0,0.2); position: relative;
+}
+.t-neon .modal-card { background:#08082a; border:2px solid #ff00ff; box-shadow:0 0 40px rgba(255,0,255,0.2),8px 8px 0 #000; }
+.t-grunge .modal-card { background:#f5e8d0; border:2px solid #8B4513; box-shadow:0 0 0 4px #8B4513,8px 8px 0 rgba(0,0,0,0.4); }
+.t-vaporwave .modal-card { background:#0f0a30; border:2px solid #c774e8; box-shadow:0 0 30px rgba(199,116,232,0.25),8px 8px 0 #000; }
+.t-y2k .modal-card { background:#fff; border:2px solid #a78bfa; box-shadow:0 0 0 4px #ddd6fe,8px 8px 0 rgba(124,58,237,0.15); }
+.modal-close {
+  position: absolute; top: 12px; right: 14px;
+  font-family: var(--font-fun); font-size: 0.9rem;
+  background: rgba(0,0,0,0.07); border: none; border-radius: 8px;
+  padding: 5px 10px; cursor: pointer; color: #888;
+}
+.modal-close:hover { background: var(--hot); color: #fff; }
+.modal-name { font-family: var(--font-hand); font-size: 1.7rem; margin-bottom: 14px; }
+.modal-qa { margin-bottom: 12px; border-bottom: 1px dashed rgba(0,0,0,0.07); padding-bottom: 12px; }
+.modal-q { font-family: var(--font-fun); font-size: 0.8rem; color: #aaa; margin-bottom: 3px; }
+.modal-a { font-family: var(--font-write); font-size: 1.15rem; color: #333; }
+.t-neon .modal-a,.t-vaporwave .modal-a { color:#ccd; }
+.t-grunge .modal-a { color:#2C1810; }
+
+/* ══════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════ */
+.btn {
+  font-family: var(--font-hand); font-size: 1rem; padding: 11px 24px;
+  border: none; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.18); letter-spacing: 0.5px;
+}
+.btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 rgba(0,0,0,0.2); }
+.btn:active { transform: translate(1px,1px); box-shadow: 2px 2px 0 rgba(0,0,0,0.14); }
+.btn-p { background: var(--hot); color: #fff; }
+.btn-s { background: var(--sky); color: #fff; }
+.btn-a { background: var(--sun); color: #333; }
+.btn-d { background: #ff4444; color: #fff; font-family: var(--font-fun); font-size: 0.85rem; padding: 5px 12px; box-shadow: 2px 2px 0 rgba(0,0,0,0.18); }
+.t-neon .btn-p { background:#ff00ff; box-shadow:0 0 15px rgba(255,0,255,0.4),4px 4px 0 #000; }
+.t-neon .btn-s { background:#00ffff; color:#000; box-shadow:0 0 15px rgba(0,255,255,0.4),4px 4px 0 #000; }
+.t-grunge .btn-p { background:#8B0000; color:#FFD700; }
+.t-vaporwave .btn-p { background:#ff6ad5; box-shadow:0 0 15px rgba(255,106,213,0.4),4px 4px 0 #000; }
+.t-y2k .btn-p { background:#7c3aed; }
+.btn-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; align-items:center; }
+
+/* SECTION TITLE */
+.stitle {
+  font-family: var(--font-hand); font-size: 1.5rem; color: var(--hot);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+.t-neon .stitle{color:#ff00ff;text-shadow:0 0 10px rgba(255,0,255,0.5);}
+.t-grunge .stitle{color:#8B0000;}
+.t-vaporwave .stitle{color:#ff6ad5;}
+.t-y2k .stitle{color:#7c3aed;}
+.t-lisafrank .stitle{color:#C2185B;}
+
+/* ══════════════════════════════════════
+   EMPTY STATE
+══════════════════════════════════════ */
+.empty { text-align:center; padding:48px 20px; grid-column:1/-1; }
+.empty span { font-size:3.5rem; display:block; margin-bottom:14px; }
+.empty p { font-family:var(--font-write); font-size:1.2rem; color:#bbb; line-height:1.7; }
+.t-neon .empty p,.t-vaporwave .empty p { color:#3a3a5a; }
+
+/* ══════════════════════════════════════
+   MISC ANIMATIONS
+══════════════════════════════════════ */
+.hpop {
+  position: fixed; pointer-events: none;
+  font-size: 2.4rem; animation: poprise 1.4s ease-out forwards; z-index: 9999;
+}
+@keyframes poprise {
+  0% { transform: translateY(0) scale(0.5); opacity: 1; }
+  100% { transform: translateY(-140px) scale(1.7); opacity: 0; }
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-7px)} 40%,80%{transform:translateX(7px)}
+}
+.shake { animation: shake 0.4s ease !important; }
+@keyframes wiggle { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+.pin-msg-ok { font-family:var(--font-fun); font-size:0.88rem; color:#2ecc71; min-height:20px; margin-bottom:10px; }
+.pin-msg-err { font-family:var(--font-fun); font-size:0.88rem; color:#ff4444; min-height:20px; margin-bottom:10px; }
+
+::-webkit-scrollbar { width:7px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.07); }
+::-webkit-scrollbar-thumb { background: var(--hot); border-radius:4px; }
+.t-neon ::-webkit-scrollbar-thumb { background:#ff00ff; }
+.t-vaporwave ::-webkit-scrollbar-thumb { background:#ff6ad5; }
+.t-y2k ::-webkit-scrollbar-thumb { background:#7c3aed; }
+
+@media(max-width:540px) {
+  .bcontent { padding: 18px 14px 24px 40px; }
+  .hdr-title { font-size: 2.2rem; }
+  .entries-grid, .qbank-grid { grid-template-columns: 1fr; }
+  .tabs { padding-left: 20px; }
+  .tab { padding: 7px 10px; font-size: 0.78rem; }
+  .hdr-actions { position:static; justify-content:center; margin-top:10px; }
+  .splash-inner { padding: 24px 18px 22px 48px; }
+}
+</style>
+</head>
+<body class="t-default">
+
+<!-- ══ FLOATING BG DOODLES ══ -->
+<span class="bgd" style="top:6%;left:3%;--dur:6.5s;--rot0:-5deg;--rot1:8deg">⭐</span>
+<span class="bgd" style="top:18%;right:4%;--dur:8s;--rot0:4deg;--rot1:-10deg">💫</span>
+<span class="bgd" style="top:55%;left:2%;--dur:7.2s;--rot0:-8deg;--rot1:5deg">✨</span>
+<span class="bgd" style="top:72%;right:3%;--dur:9s;--rot0:3deg;--rot1:-7deg">🌟</span>
+<span class="bgd" style="top:88%;left:5%;--dur:6s;--rot0:-12deg;--rot1:4deg">💖</span>
+<span class="bgd" style="top:38%;right:2%;--dur:10s;--rot0:6deg;--rot1:-9deg">🦋</span>
+<span class="bgd" style="top:30%;left:1%;--dur:8.5s;--rot0:-3deg;--rot1:12deg">🎸</span>
+<span class="bgd" style="top:82%;right:5%;--dur:7.8s;--rot0:8deg;--rot1:-5deg">🌈</span>
+
+<!-- ══════════════════════════════════════
+     SPLASH / AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="splash">
+  <!-- Deco stickers -->
+  <span class="splash-deco" style="top:5%;left:3%;animation-delay:0s">📝</span>
+  <span class="splash-deco" style="top:8%;right:4%;animation-delay:1.2s">⭐</span>
+  <span class="splash-deco" style="bottom:8%;left:5%;animation-delay:0.7s">💫</span>
+  <span class="splash-deco" style="bottom:12%;right:3%;animation-delay:2s">🌟</span>
+  <span class="splash-deco" style="top:50%;right:2%;animation-delay:0.4s">🎀</span>
+  <span class="splash-deco" style="top:45%;left:2%;animation-delay:1.8s">🎸</span>
+
+  <!-- The "book" card -->
+  <div class="splash-book">
+    <div class="splash-spine">
+      <div class="splash-spine-ring"></div>
+      <div class="splash-spine-ring"></div>
+      <div class="splash-spine-ring"></div>
+      <div class="splash-spine-ring"></div>
+      <div class="splash-spine-ring"></div>
+      <div class="splash-spine-ring"></div>
+    </div>
+
+    <!-- ── LANDING VIEW ── -->
+    <div id="splash-landing" class="splash-inner">
+      <div class="splash-sticker-strip">
+        <span style="font-size:1.5rem">🎸</span>
+        <span style="font-size:1.5rem">💫</span>
+        <span style="font-size:1.5rem">✨</span>
+      </div>
+      <div class="splash-title">📓 Slam Book</div>
+      <div class="splash-sub">PASS IT AROUND • CLASS OF '95</div>
+      <div class="splash-tagline">
+        The original bestie questionnaire — now digital.<br>
+        Create ur book, share the code, collect all the feels. 💕
+      </div>
+
+      <div class="splash-actions">
+        <button class="splash-btn primary" onclick="showView('create')">
+          📓 Create a new slam book
+        </button>
+        <button class="splash-btn primary" onclick="showView('owner')" style="background:var(--sky);">
+          👑 My book (Owner login)
+        </button>
+        <button class="splash-btn secondary" onclick="showView('join')">
+          ✍️ Fill in a friend's book
+        </button>
+      </div>
+      <div class="splash-note">
+        No accounts. No tracking. Just vibes. 🎶<br>
+        Everything lives in ur browser.
+      </div>
+    </div>
+
+    <!-- ── CREATE BOOK VIEW ── -->
+    <div id="splash-create" class="splash-inner" style="display:none">
+      <div class="splash-title" style="font-size:1.8rem">📓 New Book</div>
+      <div class="splash-sub" style="margin-bottom:18px">SET IT UP ✨</div>
+
+      <div class="auth-section">
+        <label class="auth-label">📖 Book name <span style="color:#bbb;font-weight:400">(what ur friends will see)</span></label>
+        <div class="auth-input-wrap">
+          <input class="auth-input" id="c-bookname" type="text" placeholder="e.g. Jamie's Slam Book '95" maxlength="40" autocomplete="off">
+        </div>
+        <div class="auth-hint">this shows at the top of ur book for everyone</div>
+      </div>
+
+      <div class="auth-section">
+        <label class="auth-label">🔑 Book code <span style="color:#bbb;font-weight:400">(friends use this to find ur book)</span></label>
+        <div class="auth-input-wrap">
+          <input class="auth-input" id="c-code" type="text" placeholder="e.g. JAMSBOOK or SLAYER95" maxlength="16"
+            autocomplete="off" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+        </div>
+        <div class="auth-hint">letters &amp; numbers only · share this with ur crew</div>
+      </div>
+
+      <div class="auth-section">
+        <label class="auth-label">🔒 Owner passcode <span style="color:#bbb;font-weight:400">(to manage ur book)</span></label>
+        <div class="auth-input-wrap">
+          <input class="auth-input" id="c-pass" type="password" placeholder="4–12 characters" maxlength="12" autocomplete="new-password">
+        </div>
+        <div class="auth-hint">only u need this — keep it secret!</div>
+      </div>
+
+      <div class="auth-error" id="create-error"></div>
+
+      <div class="splash-actions">
+        <button class="splash-btn primary" onclick="createBook()">✨ Create my slam book!</button>
+        <button class="splash-btn outline" onclick="showView('landing')">← Go back</button>
+      </div>
+    </div>
+
+    <!-- ── OWNER LOGIN VIEW ── -->
+    <div id="splash-owner" class="splash-inner" style="display:none">
+      <div class="splash-title" style="font-size:1.8rem">👑 Owner Login</div>
+      <div class="splash-sub" style="margin-bottom:18px">IT'S UR BOOK ✨</div>
+
+      <div class="auth-section">
+        <label class="auth-label">🔑 Book code</label>
+        <input class="auth-input" id="o-code" type="text" placeholder="ur book's code" maxlength="16"
+          autocomplete="off" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+      </div>
+      <div class="auth-section">
+        <label class="auth-label">🔒 Owner passcode</label>
+        <input class="auth-input" id="o-pass" type="password" placeholder="••••••" maxlength="12" autocomplete="current-password">
+      </div>
+      <div class="auth-error" id="owner-error"></div>
+      <div class="splash-actions">
+        <button class="splash-btn primary" onclick="ownerLogin()">🔓 Open my book</button>
+        <button class="splash-btn outline" onclick="showView('landing')">← Go back</button>
+      </div>
+    </div>
+
+    <!-- ── JOIN (FILLER) VIEW ── -->
+    <div id="splash-join" class="splash-inner" style="display:none">
+      <div class="splash-title" style="font-size:1.8rem">✍️ Fill It In!</div>
+      <div class="splash-sub" style="margin-bottom:18px">JOIN A BOOK ✨</div>
+      <div class="splash-tagline" style="font-size:1rem">Got a code from a friend? Type it in and spill everything 💕</div>
+
+      <div class="auth-section">
+        <label class="auth-label">🔑 Book code</label>
+        <input class="auth-input" id="j-code" type="text" placeholder="e.g. JAMSBOOK" maxlength="16"
+          autocomplete="off" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
+        <div class="auth-hint">ask ur friend for their book code!</div>
+      </div>
+
+      <!-- Username for filler -->
+      <div class="auth-section">
+        <label class="auth-label">😎 Ur name / handle <span style="color:#bbb;font-weight:400">(so u can find ur page later)</span></label>
+        <input class="auth-input" id="j-username" type="text" placeholder="e.g. xo_alex or just Alex" maxlength="24" autocomplete="off">
+        <div class="auth-hint">this lets u see ur entry highlighted when browsing 💕</div>
+      </div>
+
+      <div class="auth-error" id="join-error"></div>
+      <div class="splash-actions">
+        <button class="splash-btn primary" onclick="fillerJoin()">✍️ Let's go!</button>
+        <button class="splash-btn outline" onclick="showView('landing')">← Go back</button>
+      </div>
+
+      <div class="splash-divider">or</div>
+      <button class="splash-btn outline" onclick="showView('owner')" style="width:100%;margin-top:0">
+        👑 Owner? Log in here
+      </button>
+    </div>
+
+  </div><!-- /splash-book -->
+</div><!-- /splash -->
+
+
+<!-- ══════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════ -->
+<div id="app">
+<div class="app-wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-title">📓 Slam Book</div>
+    <div class="hdr-book-name" id="hdr-book-name"></div>
+    <div class="hdr-actions">
+      <span class="hdr-chip owner" id="mode-chip">👑 Owner</span>
+      <button class="back-btn" id="back-btn" onclick="goBack()">← Leave</button>
+    </div>
+  </div>
+
+  <!-- SHARE STRIP (owner only) -->
+  <div class="share-strip" id="share-strip" style="display:none">
+    <span class="share-label">📤 Share ur book code:</span>
+    <span class="share-code" id="share-code-display"></span>
+    <button class="copy-btn" onclick="copyCode()">📋 Copy code</button>
+    <span class="share-label" id="copy-confirm" style="color:var(--grn);display:none">✓ Copied!</span>
+  </div>
+
+  <!-- THEME BAR -->
+  <div class="theme-bar">
+    <button class="tbtn on" data-t="default">🎨 Original</button>
+    <button class="tbtn" data-t="neon">🌃 Neon Night</button>
+    <button class="tbtn" data-t="grunge">🎸 Grunge</button>
+    <button class="tbtn" data-t="lisafrank">🦄 Lisa Frank</button>
+    <button class="tbtn" data-t="y2k">💿 Y2K</button>
+    <button class="tbtn" data-t="vaporwave">🌊 Vapor</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tab-bar">
+    <div class="tab on" data-tab="fill">📝 Fill In!</div>
+    <div class="tab" data-tab="browse" id="tab-browse-btn">📖 Browse Pages</div>
+    <div class="tab owner-only" data-tab="questions" style="display:none">🗂 Pick Qs</div>
+    <div class="tab owner-only" data-tab="entries" style="display:none">⚙️ Manage</div>
+    <div class="tab owner-only" data-tab="settings" style="display:none">🔐 Settings</div>
+  </div>
+
+  <!-- BOOK -->
+  <div class="book lined">
+    <div class="spiral" id="spiral"></div>
+    <div class="bcontent">
+
+      <!-- ── FILL TAB ── -->
+      <div id="tab-fill">
+        <div id="fill-success" style="display:none"></div>
+        <div class="fill-header">
+          <div class="fill-welcome">💕 tell me everything!</div>
+          <div class="fill-vibe" id="fill-vibe">
+            No pressure, no judgment — just be honest! This is ur space to spill. ✨
+          </div>
+        </div>
+
+        <!-- PERSONA -->
+        <div class="persona-wrap">
+          <div class="persona-label">🎭 Pick ur vibe for this entry:</div>
+          <div class="sticker-grid" id="sticker-grid">
+            <span class="stk on" data-s="🌟">🌟</span>
+            <span class="stk" data-s="💖">💖</span>
+            <span class="stk" data-s="🦋">🦋</span>
+            <span class="stk" data-s="🌈">🌈</span>
+            <span class="stk" data-s="🎸">🎸</span>
+            <span class="stk" data-s="🍕">🍕</span>
+            <span class="stk" data-s="🦄">🦄</span>
+            <span class="stk" data-s="🔥">🔥</span>
+            <span class="stk" data-s="😭">😭</span>
+            <span class="stk" data-s="💅">💅</span>
+            <span class="stk" data-s="💀">💀</span>
+            <span class="stk" data-s="🎀">🎀</span>
+            <span class="stk" data-s="👾">👾</span>
+            <span class="stk" data-s="☕">☕</span>
+            <span class="stk" data-s="🤌">🤌</span>
+            <span class="stk" data-s="🫶">🫶</span>
+            <span class="stk" data-s="⚡">⚡</span>
+            <span class="stk" data-s="🌙">🌙</span>
+            <span class="stk" data-s="🎮">🎮</span>
+            <span class="stk" data-s="🐉">🐉</span>
+          </div>
+          <div class="color-dots">
+            <span class="color-dot-label">name color:</span>
+            <div class="cdot on" data-c="#FF1493" style="background:#FF1493"></div>
+            <div class="cdot" data-c="#00BFFF" style="background:#00BFFF"></div>
+            <div class="cdot" data-c="#9B59B6" style="background:#9B59B6"></div>
+            <div class="cdot" data-c="#FF6600" style="background:#FF6600"></div>
+            <div class="cdot" data-c="#39FF14" style="background:#39FF14"></div>
+            <div class="cdot" data-c="#FFD700" style="background:#FFD700"></div>
+            <div class="cdot" data-c="#ff6ad5" style="background:#ff6ad5"></div>
+            <div class="cdot" data-c="#00CED1" style="background:#00CED1"></div>
+            <div class="cdot" data-c="#FF4444" style="background:#FF4444"></div>
+          </div>
+        </div>
+
+        <div class="divvy">✿ ✿ ✿ ✿ ✿ ✿ ✿ ✿ ✿ ✿</div>
+        <div id="fill-form"></div>
+        <div class="divvy">✂ — — — — — — — — — — ✂</div>
+        <div class="btn-row">
+          <button class="btn btn-p" onclick="saveEntry()">💾 Save my page!</button>
+          <button class="btn btn-a" onclick="clearForm()">🧹 Start over</button>
+        </div>
+      </div>
+
+      <!-- ── BROWSE TAB ── -->
+      <div id="tab-browse" style="display:none">
+        <div class="browse-header">
+          <div class="stitle">📖 All the pages</div>
+          <div class="browse-search-wrap">
+            <span style="font-size:1.2rem">🔍</span>
+            <input class="browse-input" type="text" id="browse-input"
+              placeholder="type ur name to find ur page..."
+              autocomplete="off" oninput="renderBrowse()">
+            <button class="btn btn-a" style="font-family:var(--font-fun);font-size:0.85rem;padding:7px 14px;" onclick="clearBrowse()">✕ Show all</button>
+          </div>
+          <div class="browse-count" id="browse-count"></div>
+        </div>
+        <div class="entries-grid" id="browse-grid"></div>
+      </div>
+
+      <!-- ── QUESTIONS TAB (owner) ── -->
+      <div id="tab-questions" style="display:none">
+        <div class="stitle">🗂 Pick ur questions</div>
+        <p style="font-family:var(--font-fun);font-size:0.85rem;color:#aaa;margin-bottom:14px">
+          Tap to select ✅ — selected questions show up in the fill form.
+        </p>
+        <div class="custom-q-add">
+          <span style="font-size:1.2rem">✏️</span>
+          <input type="text" id="cq-input" placeholder="Write ur own question..." maxlength="90">
+          <button class="btn btn-s" style="font-family:var(--font-fun);font-size:0.9rem;padding:9px 16px;" onclick="addCustomQ()">+ Add</button>
+        </div>
+        <div class="qbank-grid" id="qbank-grid"></div>
+        <div class="btn-row">
+          <button class="btn btn-p" onclick="applyQs()">✅ Apply questions</button>
+          <span id="sel-count" style="font-family:var(--font-fun);font-size:0.85rem;color:#aaa;"></span>
+        </div>
+      </div>
+
+      <!-- ── ENTRIES / MANAGE TAB (owner) ── -->
+      <div id="tab-entries" style="display:none">
+        <div class="stitle">⚙️ Manage pages <span id="ecount" style="font-size:1rem;color:#aaa;font-family:var(--font-write);font-weight:400;"></span></div>
+        <div class="entries-grid" id="entries-grid"></div>
+        <div id="entries-act" style="margin-top:16px;display:none;">
+          <button class="btn btn-d" style="font-family:var(--font-hand);font-size:0.9rem;padding:9px 20px;" onclick="clearAll()">🗑 Wipe all entries</button>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS TAB (owner) ── -->
+      <div id="tab-settings" style="display:none">
+        <div class="stitle">🔐 Settings</div>
+
+        <div class="settings-panel">
+          <div class="panel-title">🔑 Change passcode</div>
+          <div class="srow"><label>Current passcode</label><input type="password" id="s-old" maxlength="12" placeholder="••••••" autocomplete="current-password"></div>
+          <div class="srow"><label>New passcode</label><input type="password" id="s-new" maxlength="12" placeholder="new passcode" autocomplete="new-password"></div>
+          <div class="srow"><label>Confirm new</label><input type="password" id="s-conf" maxlength="12" placeholder="again..." autocomplete="new-password"></div>
+          <div id="pin-msg" class="pin-msg-ok"></div>
+          <button class="btn btn-p" onclick="changePass()">🔒 Update passcode</button>
+        </div>
+
+        <div class="settings-panel">
+          <div class="panel-title">📊 Ur book info</div>
+          <div style="font-family:var(--font-write);font-size:1.1rem;color:#777;line-height:2.2;">
+            📖 Book name: <strong id="info-bookname"></strong><br>
+            🔑 Book code: <strong id="info-code" style="font-family:var(--font-pixel);letter-spacing:2px;color:var(--hot)"></strong><br>
+            📄 Total entries: <strong id="info-count"></strong>
+          </div>
+        </div>
+
+        <div class="settings-panel">
+          <div class="panel-title" style="color:#aaa">📋 About ur data</div>
+          <ul class="privacy-list">
+            <li>Entries saved in your browser's localStorage</li>
+            <li>PIN-locked — nobody reads ur book without the code</li>
+            <li>No servers, no accounts, no tracking</li>
+            <li>Entries survive tab closes and refreshes</li>
+          </ul>
+        </div>
+
+        <div class="settings-panel">
+          <div class="panel-title" style="color:#ff4444">⚠️ Danger Zone</div>
+          <p style="font-family:var(--font-write);font-size:1.05rem;color:#aaa;margin-bottom:12px;">Permanently delete ALL saved entries. Cannot be undone!</p>
+          <button class="btn btn-d" style="font-family:var(--font-hand);font-size:1rem;padding:10px 22px;" onclick="clearAll()">💣 Wipe all entries</button>
+        </div>
+
+      </div><!-- /settings -->
+    </div><!-- /bcontent -->
+  </div><!-- /book -->
+
+</div><!-- /app-wrap -->
+</div><!-- /app -->
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="entry-modal" style="display:none" onclick="closeModal(event)">
+  <div class="modal-card" id="modal-inner">
+    <button class="modal-close" onclick="document.getElementById('entry-modal').style.display='none'">✕ close</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let currentBook = null;   // { code, name, passhash }
+let currentMode = '';     // 'owner' | 'filler'
+let fillerHandle = '';    // filler's username/handle
+let entries = [];
+let selQIds = new Set(['q1','q2','q6','q8','q11','q12','q15','q17','q18','q20','q23','q25']);
+let customQs = [];
+let selSticker = '🌟', selColor = '#FF1493', curTheme = 'default';
+let activeQs = [];
+
+// ═══════════════════════════════════════════════════════
+//  SIMPLE HASH (no crypto needed, just obfuscation)
+// ═══════════════════════════════════════════════════════
+function simpleHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h) + str.charCodeAt(i);
+  return (h >>> 0).toString(36);
+}
+
+// ═══════════════════════════════════════════════════════
+//  PERSISTENCE — keyed by book code
+// ═══════════════════════════════════════════════════════
+function booksKey() { return 'sb_books'; }
+function entriesKey(code) { return 'sb_entries_' + code; }
+function customQsKey(code) { return 'sb_customqs_' + code; }
+function selQsKey(code) { return 'sb_selqs_' + code; }
+
+function loadAllBooks() {
+  try { return JSON.parse(localStorage.getItem(booksKey()) || '{}'); } catch(e) { return {}; }
+}
+function saveBook(book) {
+  const all = loadAllBooks();
+  all[book.code] = book;
+  try { localStorage.setItem(booksKey(), JSON.stringify(all)); } catch(e) {}
+}
+function loadBook(code) {
+  return loadAllBooks()[code] || null;
+}
+
+function loadEntries(code) {
+  try { return JSON.parse(localStorage.getItem(entriesKey(code)) || '[]'); } catch(e) { return []; }
+}
+function saveEntries() {
+  try { localStorage.setItem(entriesKey(currentBook.code), JSON.stringify(entries)); } catch(e) {}
+}
+function loadCustomQs(code) {
+  try { return JSON.parse(localStorage.getItem(customQsKey(code)) || '[]'); } catch(e) { return []; }
+}
+function saveCustomQs() {
+  try { localStorage.setItem(customQsKey(currentBook.code), JSON.stringify(customQs)); } catch(e) {}
+}
+function loadSelQs(code) {
+  try {
+    const d = localStorage.getItem(selQsKey(code));
+    return d ? new Set(JSON.parse(d)) : new Set(['q1','q2','q6','q8','q11','q12','q15','q17','q18','q20','q23','q25']);
+  } catch(e) { return new Set(['q1','q2','q6','q8','q11','q12','q15','q17','q18','q20','q23','q25']); }
+}
+function saveSelQs() {
+  try { localStorage.setItem(selQsKey(currentBook.code), JSON.stringify([...selQIds])); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+//  SPLASH NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showView(v) {
+  ['landing','create','owner','join'].forEach(id => {
+    const el = document.getElementById('splash-' + id);
+    if (el) el.style.display = (id === v) ? '' : 'none';
+  });
+  clearErrors();
+}
+function clearErrors() {
+  ['create-error','owner-error','join-error'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.display = 'none'; el.textContent = ''; }
+  });
+}
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+
+// ═══════════════════════════════════════════════════════
+//  CREATE BOOK
+// ═══════════════════════════════════════════════════════
+function createBook() {
+  const name = document.getElementById('c-bookname').value.trim();
+  const code = document.getElementById('c-code').value.trim().toUpperCase();
+  const pass = document.getElementById('c-pass').value;
+
+  if (!name) return showError('create-error', '❌ Give ur book a name!');
+  if (!code || code.length < 3) return showError('create-error', '❌ Book code must be at least 3 characters!');
+  if (!pass || pass.length < 4) return showError('create-error', '❌ Passcode needs at least 4 characters!');
+
+  const existing = loadBook(code);
+  if (existing) return showError('create-error', '❌ That code is taken! Try a different one 😅');
+
+  const book = { code, name, passhash: simpleHash(pass) };
+  saveBook(book);
+  currentBook = book;
+  currentMode = 'owner';
+  launchApp();
+}
+
+// ═══════════════════════════════════════════════════════
+//  OWNER LOGIN
+// ═══════════════════════════════════════════════════════
+function ownerLogin() {
+  const code = document.getElementById('o-code').value.trim().toUpperCase();
+  const pass = document.getElementById('o-pass').value;
+  if (!code) return showError('owner-error', '❌ Enter ur book code!');
+  if (!pass) return showError('owner-error', '❌ Enter ur passcode!');
+
+  const book = loadBook(code);
+  if (!book) return showError('owner-error', '❌ No book found with that code 🤔');
+  if (book.passhash !== simpleHash(pass)) return showError('owner-error', '❌ Wrong passcode! Try again 🔐');
+
+  currentBook = book;
+  currentMode = 'owner';
+  launchApp();
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILLER JOIN
+// ═══════════════════════════════════════════════════════
+function fillerJoin() {
+  const code = document.getElementById('j-code').value.trim().toUpperCase();
+  const handle = document.getElementById('j-username').value.trim();
+  if (!code) return showError('join-error', '❌ Enter the book code ur friend gave u!');
+  if (!handle) return showError('join-error', '❌ Enter ur name / handle so u can find ur entry!');
+
+  const book = loadBook(code);
+  if (!book) return showError('join-error', "❌ Couldn't find a book with that code 😅 Double check with ur friend!");
+
+  currentBook = book;
+  currentMode = 'filler';
+  fillerHandle = handle;
+  launchApp();
+}
+
+// ═══════════════════════════════════════════════════════
+//  LAUNCH APP
+// ═══════════════════════════════════════════════════════
+function launchApp() {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Load book data
+  entries = loadEntries(currentBook.code);
+  customQs = loadCustomQs(currentBook.code);
+  selQIds = loadSelQs(currentBook.code);
+
+  const chip = document.getElementById('mode-chip');
+  const ownerTabs = document.querySelectorAll('.tab.owner-only');
+  const shareStrip = document.getElementById('share-strip');
+  const backBtn = document.getElementById('back-btn');
+
+  document.getElementById('hdr-book-name').textContent = '~ ' + currentBook.name + ' ~';
+
+  if (currentMode === 'owner') {
+    chip.className = 'hdr-chip owner'; chip.textContent = '👑 Owner';
+    ownerTabs.forEach(t => t.style.display = '');
+    shareStrip.style.display = 'flex';
+    document.getElementById('share-code-display').textContent = currentBook.code;
+    backBtn.textContent = '🔒 Lock';
+    // Populate settings info
+    document.getElementById('info-bookname').textContent = currentBook.name;
+    document.getElementById('info-code').textContent = currentBook.code;
+  } else {
+    chip.className = 'hdr-chip filler'; chip.textContent = '✍️ ' + fillerHandle;
+    ownerTabs.forEach(t => t.style.display = 'none');
+    shareStrip.style.display = 'none';
+    backBtn.textContent = '← Leave';
+    // Pre-fill browse search with filler's handle
+    const bi = document.getElementById('browse-input');
+    if (bi) bi.value = fillerHandle;
+  }
+
+  syncActive(); renderFillForm();
+  buildSpiral();
+  switchTab('fill');
+}
+
+function goBack() {
+  // Reset
+  currentBook = null; currentMode = ''; fillerHandle = '';
+  entries = []; customQs = [];
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+  showView('landing');
+}
+
+// ═══════════════════════════════════════════════════════
+//  QUESTION BANK
+// ═══════════════════════════════════════════════════════
+const BANK = [
+  {id:'q1',text:"What's ur name? 💅",type:'text',req:true,cat:'basics'},
+  {id:'q2',text:"Age + star sign — do u actually vibe with it? ♈",type:'text',cat:'basics'},
+  {id:'q3',text:"Most used emoji rn, be HONEST 😭",type:'text',cat:'basics'},
+  {id:'q4',text:"Ur drink order that describes ur whole personality ☕",type:'text',cat:'basics'},
+  {id:'q5',text:"Ur current villain origin story in one sentence 🖤",type:'text',cat:'basics'},
+  {id:'q6',text:"Main character or side character energy? 🎬",type:'choice',cat:'vibes',
+   options:["Main character 💅","Side character bestie 🥺","Chaotic background extra 😂","Full villain arc, no notes 🖤","The narrator who judges everyone 👁"]},
+  {id:'q7',text:"What's ur love language? 💕",type:'choice',cat:'vibes',
+   options:["Words of affirmation ✍️","Quality time ⏰","Acts of service 🛠","Gift giving 🎁","Physical touch 🤗","All of them, simultaneously 😭"]},
+  {id:'q8',text:"If ur life were a movie genre it'd be… 🎥",type:'choice',cat:'vibes',
+   options:["Romcom 💕","Horror (unironically) 😱","Coming-of-age indie 🎸","Documentary abt being tired 😴","Chaotic reality TV 📺","Art house film nobody gets 🎭"]},
+  {id:'q9',text:"Chaos or structure? Be real 🌪",type:'choice',cat:'vibes',
+   options:["Pure unfiltered chaos bestie","Structured but pretending I'm not","Color-coded planner everything 📋","I own a planner I have never opened 😭","Depends entirely on the day"]},
+  {id:'q10',text:"Ur friendship language is… 🫂",type:'choice',cat:'vibes',
+   options:["Memes at 2am 📲","Random 'u ok?' texts","Long voice notes that go deep 🎙","Roasting u bc I love u 😂","Showing up IRL with snacks 🍕"]},
+  {id:'q11',text:"Go-to comfort show when life is too much 🛋️",type:'text',cat:'culture'},
+  {id:'q12',text:"Taylor Swift era ur in rn 🐍 (even if u don't fw her, pick one)",type:'choice',cat:'culture',
+   options:["Debut (unhinged chaos)","Red (emotionally destroyed)","1989 (main character glow up)","Reputation (villain arc, no notes)","Folklore (cottagecore sad hours)","Midnights (3am overthinking slay)","Not doing this 🙄"]},
+  {id:'q13',text:"Fave decade aesthetic even tho u weren't there ✨",type:'choice',cat:'culture',
+   options:["60s hippie 🌸","70s disco 🪩","80s synth-pop 🕺","90s grunge / pop 💿","Y2K early 2000s 💻","2010s Tumblr dark era 🖤"]},
+  {id:'q14',text:"Hottest take on social media rn 📱",type:'choice',cat:'culture',
+   options:["BeReal was actually peak internet","TikTok rotted my brain (worth it)","We should all log off forever","Instagram is a museum for cringe","The internet peaked in 2008 💀","LinkedIn is unhinged and I love it"]},
+  {id:'q15',text:"Song that is embarrassingly ur entire personality rn 🎵",type:'text',cat:'culture'},
+  {id:'q16',text:"Era of the internet u miss most 🌐",type:'choice',cat:'culture',
+   options:["MSN Messenger chaos 💬","MySpace glitter gifs era","OG Tumblr 2010–2013 🌑","Vine RIP 🪦","Early YouTube chaos 📹","Nothing, it was cringe then too 💀"]},
+  {id:'q17',text:"Biggest red flag ur willing to publicly admit 🚩",type:'text',cat:'spicy'},
+  {id:'q18',text:"Current relationship status vibe 👀",type:'choice',cat:'spicy',
+   options:["Thriving in love 💕","Happily single, thanks 😌","Situationship & choosing delusion","It's complicated™️","Married to the grind 💼","None of ur business lol"]},
+  {id:'q19',text:"Unread notification count rn — be honest 📲",type:'choice',cat:'spicy',
+   options:["0 — I am the algorithm 😇","Under 50 (I'm managing, barely)","100–999 (it's fine it's fine)","1000+ I simply do not check 💀","DND is permanently on and I thrive"]},
+  {id:'q20',text:"Controversial opinion u will NOT back down from 🔥",type:'text',cat:'spicy'},
+  {id:'q21',text:"Worst past take of urs that makes u cringe now 😬",type:'text',cat:'spicy'},
+  {id:'q22',text:"How do u take ur apologies? 💔",type:'choice',cat:'spicy',
+   options:["Heartfelt text is enough","Call me rn or it didn't count","Grand gesture or forget it","Just never do it again tbh","Depends entirely on the crime 💀"]},
+  {id:'q23',text:"Current hyperfixation (ADHD or not) 🎯",type:'text',cat:'self'},
+  {id:'q24',text:"Something living rent-free in ur brain rn 🧠",type:'text',cat:'self'},
+  {id:'q25',text:"Dream life in exactly 5 words 🌟",type:'text',cat:'self'},
+  {id:'q26',text:"What do people always get wrong about u? 🤔",type:'text',cat:'self'},
+  {id:'q27',text:"If u could master any skill overnight 🌙",type:'text',cat:'self'},
+  {id:'q28',text:"The thing ur secretly most proud of 💪",type:'text',cat:'self'},
+];
+const CATS = {basics:'🏷 The Basics',vibes:'✨ Vibes Only',culture:'🎬 Culture & Nostalgia',spicy:'🌶 Spicy Stuff',self:'🪞 Know Thyself',custom:'✏️ Custom Qs'};
+const DECOS = ['💫','✨','⭐','🌟','💕','✏️','🎀','🌸','🌈','💿','🦋','🔥','🫶','💀','😭','🤌','⚡','🎸','🌙','🎮'];
+
+function allQs() { return [...BANK, ...customQs]; }
+function syncActive() { activeQs = allQs().filter(q => selQIds.has(q.id) || q.req); }
+
+// ═══════════════════════════════════════════════════════
+//  QUESTION BANK RENDER
+// ═══════════════════════════════════════════════════════
+function renderQBank() {
+  const grid = document.getElementById('qbank-grid');
+  if (!grid) return;
+  const grouped = {};
+  allQs().forEach(q => { const c = q.cat||'custom'; (grouped[c]||(grouped[c]=[])).push(q); });
+  grid.innerHTML = Object.entries(grouped).map(([cat,qs]) => `
+    <div class="cat-hdr">${CATS[cat]||'📝 Other'}</div>
+    ${qs.map(q => {
+      const on = selQIds.has(q.id) || q.req;
+      return `<div class="qcard${on?' selected':''}" id="qc_${q.id}" onclick="toggleQ('${q.id}',${!!q.req})">
+        <span class="qlbl">${q.type==='choice'?'🔘 choice':'✏️ text'}</span>
+        ${q.text}
+        <span class="qcheck">${on?'✅':'⬜'}</span>
+        ${q.id.startsWith('cq')&&!q.req?`<button onclick="event.stopPropagation();removeCustomQ('${q.id}')" class="btn btn-d" style="margin-top:8px;font-size:0.7rem;padding:3px 8px;display:block;">remove</button>`:''}
+      </div>`;
+    }).join('')}
+  `).join('');
+  const sc = document.getElementById('sel-count');
+  if (sc) sc.textContent = selQIds.size + ' Q' + (selQIds.size !== 1 ? 's' : '') + ' selected';
+}
+function toggleQ(id, req) {
+  if (req) return;
+  selQIds.has(id) ? selQIds.delete(id) : selQIds.add(id);
+  saveSelQs(); renderQBank();
+}
+function applyQs() { syncActive(); renderFillForm(); switchTab('fill'); pop('✅'); }
+function addCustomQ() {
+  const inp = document.getElementById('cq-input');
+  const text = inp.value.trim();
+  if (!text) { inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),500); return; }
+  const id = 'cq' + Date.now();
+  customQs.push({id, text, type:'text', cat:'custom'});
+  selQIds.add(id); inp.value = '';
+  saveCustomQs(); saveSelQs(); renderQBank(); pop('✨');
+}
+function removeCustomQ(id) {
+  customQs = customQs.filter(q => q.id !== id);
+  selQIds.delete(id);
+  saveCustomQs(); saveSelQs(); renderQBank(); syncActive(); renderFillForm();
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILL FORM
+// ═══════════════════════════════════════════════════════
+function renderFillForm() {
+  const el = document.getElementById('fill-form');
+  if (!el) return;
+  // If filler has a handle, pre-fill name field after render
+  el.innerHTML = activeQs.map((q, i) => {
+    const d = DECOS[i % DECOS.length];
+    if (q.type === 'text') {
+      return `<div class="fgroup">
+        <div class="qdeco">${d}</div>
+        <label class="flabel">${q.text}</label>
+        <input class="finput" type="text" id="ans_${q.id}" placeholder="type here..." autocomplete="off">
+      </div><div class="divvy">· · · · · · · · ·</div>`;
+    } else {
+      return `<div class="fgroup">
+        <div class="qdeco">${d}</div>
+        <label class="flabel">${q.text}</label>
+        <div class="rgroup" id="rg_${q.id}">
+          ${q.options.map(o => `<label class="rlabel" onclick="pickR(this,'rg_${q.id}')"><input type="radio" name="ans_${q.id}" value="${o.replace(/"/g,'&quot;')}">${o}</label>`).join('')}
+        </div>
+      </div><div class="divvy">· · · · · · · · ·</div>`;
+    }
+  }).join('');
+
+  // Pre-fill name for filler
+  if (fillerHandle) {
+    const nameField = document.getElementById('ans_q1');
+    if (nameField && !nameField.value) nameField.value = fillerHandle;
+  }
+}
+function pickR(el, gid) {
+  document.querySelectorAll(`#${gid} .rlabel`).forEach(l => l.classList.remove('on'));
+  el.classList.add('on');
+  const inp = el.querySelector('input');
+  if (inp) inp.checked = true;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SAVE ENTRY
+// ═══════════════════════════════════════════════════════
+function saveEntry() {
+  const answers = {}; let valid = true;
+  activeQs.forEach(q => {
+    if (q.type === 'text') {
+      const v = document.getElementById('ans_'+q.id)?.value?.trim() || '';
+      answers[q.text] = v;
+      if (q.req && !v) valid = false;
+    } else {
+      const c = document.querySelector(`input[name="ans_${q.id}"]:checked`);
+      answers[q.text] = c ? c.value : '';
+    }
+  });
+  if (!valid) {
+    const el = document.getElementById('ans_q1');
+    if (el) { el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),500); el.placeholder='ur name is required bestie! 👆'; el.focus(); }
+    return;
+  }
+
+  const name = Object.values(answers)[0] || 'anonymous';
+  // Store filler handle for browse highlighting
+  const handle = fillerHandle || name;
+
+  entries.unshift({
+    id: Date.now(), sticker: selSticker, nameColor: selColor, answers,
+    date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit'}),
+    handle: handle.toLowerCase()
+  });
+  saveEntries(); clearForm(); pop('💖'); pop('✨');
+
+  // Update settings info
+  const ic = document.getElementById('info-count');
+  if (ic) ic.textContent = entries.length;
+
+  // Show success
+  const sb = document.getElementById('fill-success');
+  sb.className = 'success-banner';
+  sb.textContent = `✨ Saved, ${name}! Now check out everyone else's pages 👇`;
+  sb.style.display = 'block';
+  setTimeout(() => { sb.style.display = 'none'; }, 4500);
+
+  // Pre-fill browse input with this person's name, then go browse
+  const bi = document.getElementById('browse-input');
+  if (bi) bi.value = name;
+  setTimeout(() => switchTab('browse'), 800);
+}
+
+function clearForm() {
+  activeQs.forEach(q => {
+    if (q.type === 'text') {
+      const el = document.getElementById('ans_'+q.id);
+      if (el) { el.value = ''; el.placeholder = 'type here...'; }
+    } else {
+      document.querySelectorAll(`input[name="ans_${q.id}"]`).forEach(r => r.checked = false);
+      const rg = document.getElementById('rg_'+q.id);
+      if (rg) rg.querySelectorAll('.rlabel').forEach(l => l.classList.remove('on'));
+    }
+  });
+  // Re-pre-fill name for fillers
+  if (fillerHandle) {
+    const nameField = document.getElementById('ans_q1');
+    if (nameField) nameField.value = fillerHandle;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  BROWSE (read-only, everyone)
+// ═══════════════════════════════════════════════════════
+const CBG = ['#FFF5F9','#F5F0FF','#F0F9FF','#FFFBEA','#F0FFF4','#FFF0F0'];
+const CROT = ['-1.2deg','1.1deg','-0.5deg','1.8deg','-1.4deg','0.7deg'];
+
+function renderBrowse() {
+  const grid = document.getElementById('browse-grid');
+  const countEl = document.getElementById('browse-count');
+  if (!grid) return;
+
+  const query = (document.getElementById('browse-input')?.value || '').trim().toLowerCase();
+  if (!entries.length) {
+    grid.innerHTML = '<div class="empty"><span>📖</span><p>No entries yet!<br>Be the first to fill it in 💕</p></div>';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+
+  let myId = null;
+  if (query) {
+    const m = entries.find(e => {
+      const name = (Object.values(e.answers)[0]||'').toLowerCase();
+      const handle = (e.handle||'').toLowerCase();
+      return name === query || name.includes(query) || handle === query || handle.includes(query);
+    });
+    if (m) myId = m.id;
+  }
+
+  if (countEl) {
+    if (query && myId) countEl.textContent = `✨ Found ur page! Showing all ${entries.length} entries.`;
+    else if (query && !myId) countEl.textContent = `😅 No exact match for "${query}" — showing all ${entries.length} entries.`;
+    else countEl.textContent = `${entries.length} entr${entries.length!==1?'ies':'y'} — type ur name to highlight urs!`;
+  }
+
+  grid.innerHTML = entries.map((e, i) => {
+    const name = Object.values(e.answers)[0] || '???';
+    const isMine = myId && e.id === myId;
+    const isFaded = !!(query && myId && !isMine);
+    const preview = Object.entries(e.answers).slice(1, 4)
+      .map(([q,a]) => a ? `<div class="eqa"><div class="eq">${q.length>42?q.slice(0,42)+'…':q}</div><div class="ea">${a.length>65?a.slice(0,65)+'…':a}</div></div>` : '')
+      .join('');
+    const cls = ['ecard', isMine?'mine':'', isFaded?'faded':''].filter(Boolean).join(' ');
+    return `<div class="${cls}" data-stk="${e.sticker}" style="background:${CBG[i%6]};transform:rotate(${isMine?'0':CROT[i%6]})">
+      <div class="tape"></div>
+      <div class="ename" style="color:${e.nameColor||'#FF1493'}">${isMine?'✨ ':''}${name}</div>
+      ${preview}
+      <div class="edate">${e.date} · ${e.sticker}</div>
+      <div style="position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:flex-end;">
+        <button class="view-btn" onclick="viewEntry(${e.id})">👁 read full</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (myId) {
+    setTimeout(() => {
+      const mine = grid.querySelector('.mine');
+      if (mine) mine.scrollIntoView({behavior:'smooth',block:'center'});
+    }, 150);
+  }
+}
+function clearBrowse() {
+  const bi = document.getElementById('browse-input');
+  if (bi) bi.value = '';
+  renderBrowse();
+}
+
+// ═══════════════════════════════════════════════════════
+//  ENTRIES (owner manage tab)
+// ═══════════════════════════════════════════════════════
+function renderEntries() {
+  const grid = document.getElementById('entries-grid');
+  if (!grid) return;
+  const cnt = document.getElementById('ecount'); if (cnt) cnt.textContent = '(' + entries.length + ')';
+  const acts = document.getElementById('entries-act'); if (acts) acts.style.display = entries.length ? 'block' : 'none';
+  const ic = document.getElementById('info-count'); if (ic) ic.textContent = entries.length;
+  if (!entries.length) {
+    grid.innerHTML = '<div class="empty"><span>📖</span><p>No entries yet!</p></div>';
+    return;
+  }
+  grid.innerHTML = entries.map((e, i) => {
+    const name = Object.values(e.answers)[0] || '???';
+    const preview = Object.entries(e.answers).slice(1, 4)
+      .map(([q,a]) => a ? `<div class="eqa"><div class="eq">${q.length>42?q.slice(0,42)+'…':q}</div><div class="ea">${a.length>65?a.slice(0,65)+'…':a}</div></div>` : '')
+      .join('');
+    return `<div class="ecard" data-stk="${e.sticker}" style="background:${CBG[i%6]};transform:rotate(${CROT[i%6]})">
+      <div class="tape"></div>
+      <div class="ename" style="color:${e.nameColor||'#FF1493'}">${name}</div>
+      ${preview}
+      <div class="edate">${e.date} · ${e.sticker}</div>
+      <div style="position:absolute;bottom:10px;left:12px;right:12px;display:flex;gap:6px;justify-content:flex-end;">
+        <button class="view-btn" onclick="viewEntry(${e.id})">👁 view</button>
+        <button class="btn btn-d" onclick="delEntry(${e.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function viewEntry(id) {
+  const e = entries.find(x => x.id === id); if (!e) return;
+  const name = Object.values(e.answers)[0] || '???';
+  const rows = Object.entries(e.answers)
+    .map(([q,a]) => a ? `<div class="modal-qa"><div class="modal-q">${q}</div><div class="modal-a">${a}</div></div>` : '')
+    .join('');
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-name" style="color:${e.nameColor||'#FF1493'}">${e.sticker} ${name}</div>
+    <div class="edate" style="margin-bottom:14px;">${e.date}</div>
+    ${rows}
+  `;
+  document.getElementById('entry-modal').style.display = 'flex';
+}
+function closeModal(ev) {
+  if (ev.target === document.getElementById('entry-modal'))
+    document.getElementById('entry-modal').style.display = 'none';
+}
+function delEntry(id) {
+  if (!confirm('Remove this entry? 💔')) return;
+  entries = entries.filter(e => e.id !== id);
+  saveEntries(); renderEntries(); renderBrowse(); pop('🗑');
+}
+function clearAll() {
+  if (confirm("Really wipe ALL entries? Can't be undone 😬")) {
+    entries = []; saveEntries(); renderEntries(); renderBrowse(); pop('🗑');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════════════════
+function changePass() {
+  const o = document.getElementById('s-old').value;
+  const n = document.getElementById('s-new').value;
+  const c = document.getElementById('s-conf').value;
+  const msg = document.getElementById('pin-msg');
+  if (simpleHash(o) !== currentBook.passhash) { msg.className='pin-msg-err'; msg.textContent='❌ Current passcode is wrong!'; return; }
+  if (n.length < 4) { msg.className='pin-msg-err'; msg.textContent='❌ New passcode needs 4+ characters!'; return; }
+  if (n !== c) { msg.className='pin-msg-err'; msg.textContent="❌ New passcodes don't match!"; return; }
+  currentBook.passhash = simpleHash(n);
+  saveBook(currentBook);
+  ['s-old','s-new','s-conf'].forEach(id => document.getElementById(id).value = '');
+  msg.className='pin-msg-ok'; msg.textContent='✅ Passcode updated! 😎';
+  pop('🔐');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SHARE
+// ═══════════════════════════════════════════════════════
+function copyCode() {
+  navigator.clipboard?.writeText(currentBook.code).then(() => {
+    const cc = document.getElementById('copy-confirm');
+    cc.style.display = 'inline';
+    setTimeout(() => { cc.style.display = 'none'; }, 2000);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════
+const ALL_TABS = ['fill','browse','questions','entries','settings'];
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+  ALL_TABS.forEach(id => {
+    const el = document.getElementById('tab-' + id);
+    if (el) el.style.display = (id === name) ? 'block' : 'none';
+  });
+  if (name === 'entries') renderEntries();
+  if (name === 'questions') renderQBank();
+  if (name === 'browse') renderBrowse();
+  setTimeout(buildSpiral, 60);
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+// ═══════════════════════════════════════════════════════
+//  THEMES
+// ═══════════════════════════════════════════════════════
+const TM = {default:'t-default',neon:'t-neon',grunge:'t-grunge',lisafrank:'t-lisafrank',y2k:'t-y2k',vaporwave:'t-vaporwave'};
+document.querySelectorAll('.tbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    curTheme = b.dataset.t;
+    document.body.className = TM[b.dataset.t];
+    document.querySelectorAll('.tbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); pop('🎨'); buildSpiral();
+  });
+});
+
+// ═══════════════════════════════════════════════════════
+//  STICKER + COLOR
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.stk').forEach(s => s.addEventListener('click', () => {
+  document.querySelectorAll('.stk').forEach(x => x.classList.remove('on'));
+  s.classList.add('on'); selSticker = s.dataset.s;
+}));
+document.querySelectorAll('.cdot').forEach(d => d.addEventListener('click', () => {
+  document.querySelectorAll('.cdot').forEach(x => x.classList.remove('on'));
+  d.classList.add('on'); selColor = d.dataset.c;
+}));
+
+// ═══════════════════════════════════════════════════════
+//  SPIRAL
+// ═══════════════════════════════════════════════════════
+function buildSpiral() {
+  const s = document.getElementById('spiral');
+  const book = document.querySelector('.book');
+  if (!s || !book) return;
+  const h = book.offsetHeight; s.innerHTML = '';
+  for (let i = 0; i < Math.floor(h / 28); i++) {
+    const r = document.createElement('div'); r.className = 'sring';
+    r.style.top = (i * 28 + 10) + 'px'; s.appendChild(r);
+  }
+}
+window.addEventListener('resize', buildSpiral);
+
+// ═══════════════════════════════════════════════════════
+//  EMOJI POP
+// ═══════════════════════════════════════════════════════
+function pop(e) {
+  const el = document.createElement('div'); el.className = 'hpop'; el.textContent = e;
+  el.style.left = (Math.random() * 60 + 20) + '%';
+  el.style.top = '50%';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+
+// ═══════════════════════════════════════════════════════
+//  KEYBOARD SUPPORT (enter key on auth fields)
+// ═══════════════════════════════════════════════════════
+document.getElementById('c-pass').addEventListener('keydown', e => { if(e.key==='Enter') createBook(); });
+document.getElementById('o-pass').addEventListener('keydown', e => { if(e.key==='Enter') ownerLogin(); });
+document.getElementById('j-username').addEventListener('keydown', e => { if(e.key==='Enter') fillerJoin(); });
+</script>
+</body>
+</html>
